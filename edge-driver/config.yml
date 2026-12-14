@@ -1,0 +1,5 @@
+name: 'Tesla Local Bridge'
+packageKey: 'smartthings-tesla-local-bridge'
+permissions:
+  lan: {}
+  discovery: {}

@@ -1,0 +1,58 @@
+services:
+  tesla-proxy:
+    build:
+      context: ./proxy
+    container_name: tesla_http_proxy
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "127.0.0.1:4443:4443"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./bridge/keys:/keys:ro
+      - ./proxy-certs:/certs:ro
+    environment:
+      TESLA_HTTP_PROXY_TLS_CERT: /certs/tls-cert.pem
+      TESLA_HTTP_PROXY_TLS_KEY: /certs/tls-key.pem
+      TESLA_HTTP_PROXY_HOST: 0.0.0.0
+      TESLA_HTTP_PROXY_PORT: "4443"
+      TESLA_HTTP_PROXY_TIMEOUT: 15s
+      TESLA_KEY_FILE: /keys/private-key.pem
+      TESLA_VERBOSE: "${TESLA_PROXY_VERBOSE:-false}"
+      TZ: "${TZ:-UTC}"
+
+  tesla-bridge:
+    build:
+      context: ./bridge
+    container_name: smartthings_tesla_bridge
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    network_mode: host
+    depends_on:
+      - tesla-proxy
+    env_file:
+      - path: .env
+        required: false
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./bridge/data:/app/data
+      - ./proxy-certs/tls-cert.pem:/app/proxy-certs/tls-cert.pem:ro
+    environment:
+      TOKENS_FILE: /app/data/tokens.json
+      TESLA_PROXY_CA_FILE: /app/proxy-certs/tls-cert.pem
+      TESLA_PROXY_URL: https://127.0.0.1:4443
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:' + (process.env.BRIDGE_PORT || 8787) + '/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

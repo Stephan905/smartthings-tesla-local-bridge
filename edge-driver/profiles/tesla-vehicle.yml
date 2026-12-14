@@ -1,0 +1,78 @@
+name: tesla-vehicle.v1
+components:
+  - id: main
+    capabilities:
+      - id: switch
+        version: 1
+      - id: temperatureMeasurement
+        version: 1
+      - id: thermostatHeatingSetpoint
+        version: 1
+        config:
+          values:
+            - key: "heatingSetpoint.value"
+              range: [15, 28]
+              step: 0.5
+      - id: lock
+        version: 1
+      - id: battery
+        version: 1
+      - id: refresh
+        version: 1
+    categories:
+      - name: Switch
+  - id: defrost
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+  - id: charging
+    capabilities:
+      - id: switch
+        version: 1
+      - id: switchLevel
+        version: 1
+    categories:
+      - name: Switch
+  - id: sentry
+    capabilities:
+      - id: switch
+        version: 1
+    categories:
+      - name: Switch
+preferences:
+  - name: bridgeHost
+    title: "Bridge Host or IP"
+    description: "LAN IP of your server running smartthings-tesla-bridge (leave blank to use SSDP auto-discovered IP)"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""
+  - name: bridgePort
+    title: "Bridge Port"
+    description: "HTTP port exposed by smartthings-tesla-bridge"
+    required: false
+    preferenceType: integer
+    definition:
+      minimum: 1
+      maximum: 65535
+      default: 8787
+  - name: pollIntervalSec
+    title: "Poll Interval (seconds)"
+    description: "Background refresh interval (never wakes a sleeping vehicle)"
+    required: false
+    preferenceType: integer
+    definition:
+      minimum: 60
+      maximum: 3600
+      default: 300
+  - name: bridgeToken
+    title: "Bridge API Token (optional)"
+    description: "Optional Bearer token matching BRIDGE_API_TOKEN in your server .env"
+    required: false
+    preferenceType: string
+    definition:
+      stringType: text
+      default: ""

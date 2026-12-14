@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+bridge/keys/*.pem
+proxy-certs/*.pem
+bridge/data/*.json
+bridge/node_modules/
+edge-driver/*.zip
+*.log
+.DS_Store

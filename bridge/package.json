@@ -1,0 +1,17 @@
+{
+  "name": "smartthings-tesla-local-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Sleep-aware local Tesla Fleet API bridge for SmartThings Edge LAN drivers",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "auth": "node src/auth.js",
+    "register": "node src/register.js",
+    "test": "node --test test/*.test.js"
+  }
+}
